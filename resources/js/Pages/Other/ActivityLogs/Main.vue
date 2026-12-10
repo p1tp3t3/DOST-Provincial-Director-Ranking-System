@@ -140,6 +140,7 @@
 import { Head } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
 import ActivityLogList from '@/Components/Lists/ActivityLogList.vue';
+import { ACTIVITY_TYPES } from '@/Data/activityLog';
 
 const props = defineProps({
     logs: { type: Object, default: null },
@@ -185,16 +186,7 @@ const defaultReport = () => ({
 });
 const report = ref(defaultReport());
 
-const typeOptions = [
-    { label: 'Login',    value: 'login'    },
-    { label: 'Logout',   value: 'logout'   },
-    { label: 'Create',   value: 'create'   },
-    { label: 'Update',   value: 'update'   },
-    { label: 'Delete',   value: 'delete'   },
-    { label: 'Generate', value: 'generate' },
-    { label: 'Export',   value: 'export'   },
-    { label: 'View',     value: 'view'     },
-];
+const typeOptions = ACTIVITY_TYPES;
 
 const formatOptions = [
     { label: 'PDF',   value: 'pdf',  icon: 'mdi-file-pdf-box',          hint: 'Printable format' },

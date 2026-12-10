@@ -28,16 +28,28 @@
                             </div>
                         </div>
 
-                        <v-btn
-                            v-if="canEditKpiData"
-                            color="white"
-                            variant="elevated"
-                            size="small"
-                            prepend-icon="mdi-pencil-outline"
-                            @click="editKpiData"
-                        >
-                            Edit KPI Data
-                        </v-btn>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <v-btn
+                                v-if="canViewInsights"
+                                color="white"
+                                variant="elevated"
+                                size="small"
+                                prepend-icon="mdi-lightbulb-on-outline"
+                                @click="viewInsights"
+                            >
+                                Performance Insights
+                            </v-btn>
+                            <v-btn
+                                v-if="canEditKpiData"
+                                color="white"
+                                variant="elevated"
+                                size="small"
+                                prepend-icon="mdi-pencil-outline"
+                                @click="editKpiData"
+                            >
+                                Edit KPI Data
+                            </v-btn>
+                        </div>
                     </div>
                 </div>
 
@@ -350,6 +362,14 @@ const editKpiData = () => {
         ? `/kpi-data/${encId}/${selectedYear.value}`
         : `/kpi-data/${encId}`;
     router.visit(target);
+};
+
+// The province's Performance Insights page, for central office and the
+// regional director (this profile already keeps them to their own region).
+const canViewInsights = computed(() => ['super_admin', 'sub_admin', 'regional_director'].includes(page.props.auth?.user?.role));
+const viewInsights = () => {
+    const encId = page.url.split('?')[0].split('/').filter(Boolean).pop();
+    router.visit(`/insights/province/${encId}`);
 };
 
 const headers = [

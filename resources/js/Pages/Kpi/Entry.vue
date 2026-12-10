@@ -123,6 +123,15 @@
             </div>
         </v-card>
 
+        <!-- Reasons: asked for, never required -->
+        <v-alert v-if="writableReasons && unexplained.length" type="info" variant="tonal" density="compact" icon="mdi-comment-quote-outline" class="reason-banner">
+            {{ unexplained.length }} {{ unexplained.length === 1 ? 'KPI is' : 'KPIs are' }} short of target with no reason given.
+            A reason is optional. Your regional director and the central office read it beside the result, and it never changes the score.
+        </v-alert>
+        <div v-else-if="can_write_reasons && !reasons_open" class="text-caption text-medium-emphasis d-flex align-center gap-1 px-1">
+            <v-icon size="14">mdi-lock-outline</v-icon> {{ year }} reasons are locked with the year's reporting. A correction that reopens a period reopens them too.
+        </div>
+
         <!-- One table per category -->
         <v-card v-for="cat in kpi_categories" :key="cat.id" border elevation="0" rounded="lg">
             <div class="d-flex align-center gap-2 px-4 py-3" :style="{ background: catVisual(cat.code).bg }">
@@ -171,6 +180,26 @@
                                 <div v-else-if="kpi.annual_only && !hasQuarterInput(kpi)" class="text-caption text-medium-emphasis mt-1">
                                     Reported as one annual figure. Entering quarters replaces it.
                                 </div>
+
+                                <!-- The province's reason for the result -->
+                                <template v-if="kpi.is_scored">
+                                    <div v-if="reasonFor(kpi)" class="reason" :class="{ 'reason--editable': writableReasons }"
+                                         :title="writableReasons ? 'Edit the reason' : ''" @click="writableReasons && openReason(kpi)">
+                                        <v-icon size="13" class="mt-1">mdi-comment-quote-outline</v-icon>
+                                        <div>
+                                            <span class="reason-text">{{ reasonFor(kpi).reason }}</span>
+                                            <span class="reason-meta"> · {{ reasonFor(kpi).by ?? 'former user' }}, {{ formatDate(reasonFor(kpi).at) }}</span>
+                                        </div>
+                                    </div>
+                                    <a v-else-if="promptFor(kpi) && writableReasons" href="#" class="reason-prompt" @click.prevent="openReason(kpi)">
+                                        <v-icon size="13">mdi-comment-alert-outline</v-icon>
+                                        {{ shortfallText(promptFor(kpi)) }} · add a reason
+                                    </a>
+                                    <div v-else-if="promptFor(kpi)" class="reason-flag">
+                                        {{ shortfallText(promptFor(kpi)) }} · no reason given
+                                    </div>
+                                    <a v-else-if="writableReasons" href="#" class="reason-add" @click.prevent="openReason(kpi)">Add a reason</a>
+                                </template>
                             </td>
                             <td class="text-caption text-medium-emphasis text-center">
                                 {{ kpi.is_scored ? (kpi.weight * 100).toFixed(1) + '%' : '-' }}
@@ -266,6 +295,41 @@
             </v-card>
         </v-dialog>
 
+        <!-- Write, change or remove a KPI's reason -->
+        <v-dialog v-model="reason.open" max-width="560" persistent>
+            <v-card v-if="reason.kpi" rounded="lg">
+                <v-card-title class="d-flex align-center gap-2 pt-4 px-5">
+                    <v-icon color="indigo">mdi-comment-quote-outline</v-icon>
+                    <span class="text-truncate">Reason · {{ reason.kpi.name }}</span>
+                </v-card-title>
+                <v-card-text class="px-5">
+                    <div v-if="promptFor(reason.kpi)" class="text-body-2 mb-3" style="color:#b45309;">{{ shortfallText(promptFor(reason.kpi)) }}.</div>
+                    <v-textarea
+                        v-model="reason.text"
+                        label="What explains this result?"
+                        placeholder="e.g. Two proposals moved to Q3 because the LGU counterpart funds were released late."
+                        variant="outlined"
+                        rows="4"
+                        auto-grow
+                        :counter="reason_max"
+                        :error-messages="reason.errors.reason"
+                    />
+                    <div class="text-caption text-medium-emphasis">
+                        Optional. Your regional director and the central office read it beside this KPI's {{ year }} result.
+                        It never changes the score. You can update it until {{ year }} reporting closes.
+                    </div>
+                </v-card-text>
+                <v-card-actions class="px-5 pb-4">
+                    <v-btn v-if="reasonFor(reason.kpi)" variant="text" color="error" :disabled="reason.sending" @click="sendReason('')">Remove</v-btn>
+                    <v-spacer />
+                    <v-btn variant="text" :disabled="reason.sending" @click="reason.open = false">Cancel</v-btn>
+                    <v-btn variant="flat" color="indigo" :loading="reason.sending"
+                           :disabled="!reason.text.trim() || reason.text.trim() === (reasonFor(reason.kpi)?.reason ?? '') || reason.text.length > reason_max"
+                           @click="sendReason(reason.text.trim())">Save reason</v-btn>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
+
         <v-snackbar v-model="toast.show" color="success" timeout="3500" location="bottom right">{{ toast.text }}</v-snackbar>
 
     </div>
@@ -296,6 +360,15 @@ const props = defineProps({
     // This year's correction requests (KpiCorrectionService::present), newest first.
     corrections:    { type: Array,   default: () => [] },
     can_request:    { type: Boolean, default: false },
+    // The province's reasons for its KPI results: kpi_id → { reason, by, at }.
+    // (An empty list arrives as [], so these are read by key either way.)
+    reasons:           { type: [Object, Array], default: () => ({}) },
+    // KPIs short of target, which ask for a reason: kpi_id → { status, pct,
+    // rate, expected_pct, through } (KpiInsightService::shortfalls).
+    reason_prompts:    { type: [Object, Array], default: () => ({}) },
+    reasons_open:      { type: Boolean, default: false },
+    can_write_reasons: { type: Boolean, default: false },
+    reason_max:        { type: Number,  default: 1000 },
 });
 
 const QUARTERS = [1, 2, 3, 4];
@@ -417,6 +490,48 @@ const sendRequest = () => {
     }
 };
 
+// ── Reasons ──────────────────────────────────────────────────────────────
+// The province explains a KPI's result in its own words. Asked for when a KPI
+// falls short, never required, and saved on its own: it refreshes only the
+// reasons, so unsaved figures in the table stay put.
+const writableReasons = computed(() => props.can_write_reasons && props.reasons_open);
+const reasonFor = (kpi) => props.reasons?.[kpi.id] ?? null;
+const promptFor = (kpi) => props.reason_prompts?.[kpi.id] ?? null;
+const unexplained = computed(() => allKpis.value.filter(k => k.is_scored && promptFor(k) && !reasonFor(k)));
+
+const pct1 = (v) => `${Number(v).toLocaleString(undefined, { maximumFractionDigits: 1 })}%`;
+const shortfallText = (p) => ({
+    behind:     p.through >= 4
+                    ? `Below target: ${pct1(p.pct)} of it`
+                    : `Behind pace: ${pct1(p.pct)} of target, ${pct1(p.expected_pct)} expected by Q${p.through}`,
+    below:      `Below target: ${pct1(p.pct)} of it`,
+    above:      `Above target: ${pct1(p.pct)} of it, where lower is better`,
+    delinquent: `${pct1(p.rate)} of ongoing SETUP projects are delinquent`,
+}[p.status] ?? 'Short of target');
+
+const reason = reactive({ open: false, kpi: null, text: '', errors: {}, sending: false });
+
+const openReason = (kpi) => {
+    Object.assign(reason, { open: true, kpi, text: reasonFor(kpi)?.reason ?? '', errors: {}, sending: false });
+};
+
+// '' removes the reason.
+const sendReason = (text) => {
+    const name = reason.kpi.name;
+    router.put(`/provincial-kpi/${props.year}/reasons/${reason.kpi.id}`, { reason: text }, {
+        only:           ['reasons'],
+        preserveScroll: true,
+        preserveState:  true,
+        onStart:   () => { reason.sending = true; },
+        onFinish:  () => { reason.sending = false; },
+        onError:   (errors) => { reason.errors = errors; },
+        onSuccess: () => {
+            reason.open = false;
+            Object.assign(toast, { show: true, text: text ? `Reason saved for ${name}.` : `Reason removed for ${name}.` });
+        },
+    });
+};
+
 // ── Actions ──────────────────────────────────────────────────────────────
 const saving    = ref(false);
 const approving = ref(null);
@@ -503,7 +618,7 @@ const catVisual = (code) => categoryVisual(code, Math.max(0, props.kpi_categorie
 
 // A catalog edit (names, weights, roll-up rules) refreshes the matrix — but
 // never over unsaved local entries.
-useKpiCatalogSync(['kpi_categories'], { canReload: () => !changedCount.value });
+useKpiCatalogSync(['province', 'kpi_categories'], { canReload: () => !changedCount.value });
 </script>
 
 <style scoped>
@@ -536,6 +651,18 @@ useKpiCatalogSync(['kpi_categories'], { canReload: () => !changedCount.value });
 .annual-rule  { font-size: 11px; color: var(--tx-94a3b8); line-height: 1.1; }
 .module-link { color: #0d9488; font-weight: 600; text-decoration: none; margin-left: 4px; }
 .module-link:hover { text-decoration: underline; }
+
+.reason { display: flex; gap: 6px; margin-top: 6px; padding: 6px 8px; border-left: 3px solid #6366f1; background: var(--bg-f8fafc); border-radius: 0 6px 6px 0; font-size: 12px; color: var(--tx-0f172a); }
+.reason--editable { cursor: pointer; }
+.reason--editable:hover { background: var(--bg-eef2ff); }
+.reason-text { white-space: pre-line; }
+.reason-meta { color: var(--tx-94a3b8); }
+.reason-prompt { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12px; font-weight: 600; color: #b45309; text-decoration: none; }
+.reason-prompt:hover { text-decoration: underline; }
+.reason-flag { margin-top: 4px; font-size: 12px; color: #b45309; }
+.reason-add { display: inline-block; margin-top: 2px; font-size: 11px; color: var(--tx-94a3b8); text-decoration: none; }
+.reason-add:hover { color: #4f46e5; text-decoration: underline; }
+.reason-banner { font-size: 13px; }
 
 .save-bar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: rgba(var(--surface-rgb), 0.97); border: 1px solid var(--bd-e2e8f0); border-radius: 8px; box-shadow: 0 -2px 12px rgba(0,0,0,0.04); z-index: 5; margin-top: 8px; }
 </style>

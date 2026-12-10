@@ -65,7 +65,7 @@ describe('standing', function () {
 
         $standing = overviewOf(3)['standing'];
         expect($standing['previous_year'])->toBe(2024)
-            ->and($standing['change'])->toBe(['points' => round($standing['total_pct'] - 40, 2), 'places' => -2]);
+            ->and($standing['change'])->toBe(['points' => round($standing['total_pct'] - 40, 2), 'places' => -2, 'previous_tier' => null]);
     });
 
     it('has no change without a ranked previous year', function () {

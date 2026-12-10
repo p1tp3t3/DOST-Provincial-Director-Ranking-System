@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\ProvinceClassification;
 use Illuminate\Support\Facades\DB;
 
 // Implements the official PSTD Ranking Matrix scoring + ranking logic.
@@ -13,7 +14,9 @@ use Illuminate\Support\Facades\DB;
 //   3. weighted_score = kpi.weight * adjective_score
 //   4. Total = sum of all KPI weighted scores (max 1.0)
 //   5. Provinces are ranked WITHIN their classification tier (micro/small/medium/large),
-//      then bucketed into Top / Average / Under by rank percentile.
+//      then bucketed into Top / Average / Under by rank percentile. The tier is the
+//      one the province had in that year (see ProvinceClassification), so a move
+//      changes the rankings from its year on and leaves earlier years alone.
 class RankingService
 {
     private array $kpis;             // [kpi_id => row]
@@ -94,9 +97,11 @@ class RankingService
         return $out;
     }
 
-    public function rankByYear(int $year, ?array $provinceIds = null): array
+    // $tierOverrides (province_id => tier) ranks provinces as if they were in
+    // another tier, to preview a move before it is made.
+    public function rankByYear(int $year, ?array $provinceIds = null, array $tierOverrides = []): array
     {
-        $records = $this->scoreAllProvinces($year, $provinceIds);
+        $records = $this->scoreAllProvinces($year, $provinceIds, $tierOverrides);
 
         // Group by classification tier so each tier is ranked independently
         $byCategory = [];
@@ -114,8 +119,11 @@ class RankingService
     // Computes the weighted score for every province for the given year, including
     // provinces that have no data (they show up with total = 0). Pass $provinceIds
     // to restrict the result to a subset of provinces (e.g. one region).
-    public function scoreAllProvinces(int $year, ?array $provinceIds = null): array
+    public function scoreAllProvinces(int $year, ?array $provinceIds = null, array $tierOverrides = []): array
     {
+        // Each province's tier in this year, not its current one.
+        $tiers = array_replace(ProvinceClassification::tiersFor($year), $tierOverrides);
+
         $directorNameSql = "CONCAT_WS(' ',
             NULLIF(TRIM(IFNULL(pr.prefix,'')), ''),
             NULLIF(TRIM(IFNULL(pr.first_name,'')), ''),
@@ -173,6 +181,7 @@ class RankingService
 
         $records = [];
         foreach ($provinceMeta as $provinceId => $meta) {
+            $meta->category = $tiers[$provinceId] ?? $meta->category;
             $records[] = $this->scoreProvince(
                 $provinceId, (array) $meta,
                 $valuesByProvince[$provinceId] ?? [],
@@ -180,6 +189,20 @@ class RankingService
             );
         }
         return $records;
+    }
+
+    // The national median target per KPI for $year: what a province that left
+    // its own target blank is scored against (see scoreKpi). kpi_id => float.
+    public function medianTargets(int $year): array
+    {
+        $valuesByProvince = [];
+        $rows = DB::table('provincial_director_kpis')
+            ->where('year', $year)->whereNotNull('province_id')
+            ->get(['province_id', 'kpi_id', 'target']);
+        foreach ($rows as $r) {
+            $valuesByProvince[$r->province_id][$r->kpi_id] = ['target' => $r->target];
+        }
+        return $this->computeMedianTargets($valuesByProvince);
     }
 
     // Median submitted target per KPI, computed across all provinces that

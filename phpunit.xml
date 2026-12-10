@@ -32,5 +32,10 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Tests never use a real AI key from .env; those that need one set it. -->
+        <env name="AI_RECOMMENDATIONS_ENABLED" value="false"/>
+        <env name="AI_PROVIDER" value="gemini"/>
+        <env name="GEMINI_API_KEY" value=""/>
+        <env name="ANTHROPIC_API_KEY" value=""/>
     </php>
 </phpunit>

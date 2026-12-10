@@ -15,9 +15,13 @@ use App\Http\Controllers\Modules\KPIDataController;
 use App\Http\Controllers\Modules\KpiCorrectionController;
 use App\Http\Controllers\Modules\KpiDeadlineController;
 use App\Http\Controllers\Modules\KpiEntryController;
+use App\Http\Controllers\Modules\KpiInsightController;
+use App\Http\Controllers\Modules\KpiReasonController;
 use App\Http\Controllers\Modules\LinkageController;
 use App\Http\Controllers\Modules\MaintenanceController;
 use App\Http\Controllers\Modules\User\EmployeeController;
+use App\Http\Controllers\Modules\ClassificationVersionController;
+use App\Http\Controllers\Modules\ProvinceClassificationController;
 use App\Http\Controllers\Modules\ProvinceController;
 use App\Http\Controllers\Modules\RegionController;
 use App\Http\Controllers\Modules\Report\SuperAdminReportController;
@@ -89,7 +93,6 @@ Route::middleware(['auth', 'activation'])->group(function () {
     });
 
     Route::get('/province-directories',       [ProvinceController::class, 'index']);
-    Route::post('/province-directories/add',  [ProvinceController::class, 'store']);
     Route::get('/province-directories/{id}',  [ProvinceController::class, 'province_profile_index']);
     Route::get('/provincial-directors',       [ProvincialDirectorController::class, 'index']);
 
@@ -124,6 +127,21 @@ Route::middleware(['auth', 'activation'])->group(function () {
 
         Route::get('/admins', [UserController::class, 'admin_index']);
 
+        // Adding a province creates its provincial admin account too.
+        Route::post('/province-directories/add', [ProvinceController::class, 'store']);
+
+        // Which classification each province is ranked in, and moving one to
+        // another from a chosen year on (ProvinceClassificationService).
+        Route::get('/classifications',                     [ProvinceClassificationController::class, 'index']);
+        Route::get('/classifications/{province}/preview',  [ProvinceClassificationController::class, 'preview'])->whereNumber('province');
+        Route::put('/classifications/{province}',          [ProvinceClassificationController::class, 'update'])->whereNumber('province');
+
+        // Saved versions of the classification (ClassificationVersionService).
+        Route::post('/classifications/versions',                     [ClassificationVersionController::class, 'store']);
+        Route::get('/classifications/versions/{version}/preview',    [ClassificationVersionController::class, 'preview'])->whereNumber('version');
+        Route::post('/classifications/versions/{version}/restore',   [ClassificationVersionController::class, 'restore'])->whereNumber('version');
+        Route::delete('/classifications/versions/{version}',         [ClassificationVersionController::class, 'destroy'])->whereNumber('version');
+
     });
 
     // ── KPI entry: provincial admin enters, provincial director approves ──
@@ -131,6 +149,8 @@ Route::middleware(['auth', 'activation'])->group(function () {
     // roll-ups and approvals: see KpiEntryService.
     Route::middleware('role:provincial_admin,provincial_director')->group(function () {
         Route::get('/provincial-kpi/{year?}', [KpiEntryController::class, 'own'])->whereNumber('year');
+        // The province's reason for a KPI's result: see KpiReasonService.
+        Route::put('/provincial-kpi/{year}/reasons/{kpi}', [KpiReasonController::class, 'save'])->whereNumber(['year', 'kpi']);
     });
     Route::middleware('role:provincial_admin')->group(function () {
         Route::put('/provincial-kpi/{year}', [KpiEntryController::class, 'saveOwn'])->whereNumber('year');
@@ -138,6 +158,19 @@ Route::middleware(['auth', 'activation'])->group(function () {
     Route::middleware('role:provincial_director')->group(function () {
         Route::post('/provincial-kpi/{year}/quarters/{quarter}/approve', [KpiEntryController::class, 'approve'])
             ->whereNumber(['year', 'quarter']);
+    });
+
+    // ── Performance insights: what a province's KPI results say ──
+    // Its own province for the provincial admin and director; any province for
+    // central office, and the region's provinces for a regional director.
+    // Each also asks for the year's AI recommendations (KpiRecommendationService).
+    Route::middleware('role:provincial_admin,provincial_director')->group(function () {
+        Route::get('/insights/{year?}', [KpiInsightController::class, 'own'])->whereNumber('year');
+        Route::post('/insights/{year}/recommendations', [KpiInsightController::class, 'recommendOwn'])->whereNumber('year');
+    });
+    Route::middleware('role:super_admin,sub_admin,regional_director')->group(function () {
+        Route::get('/insights/province/{id}/{year?}', [KpiInsightController::class, 'province'])->whereNumber('year');
+        Route::post('/insights/province/{id}/{year}/recommendations', [KpiInsightController::class, 'recommendProvince'])->whereNumber('year');
     });
 
     // ── KPI correction requests (a locked quarter or a year's targets) ──

@@ -10,6 +10,14 @@ class Province extends Model
     protected $fillable = ['name', 'category', 'region_id', 'num_plantilla_employees', 'num_municipalities', 'num_cities', 'description', 'image_url'];
 
     /**
+     * The classifications a province is ranked within, smallest first. A
+     * province competes only with provinces in the same one. `category` is
+     * its classification going forward; a year's classification can differ
+     * once the province has been moved (see ProvinceClassification).
+     */
+    public const TIERS = ['micro', 'small', 'medium', 'large'];
+
+    /**
      * Canonical province → DOST region assignment. Single source of truth shared by
      * the seeders for resolving each province's region_id. Reflects the current
      * 17-region scheme: the Negros Island Region (NIR) groups Negros
@@ -158,6 +166,16 @@ class Province extends Model
 
     public function provincialKpis() {
         return $this->hasMany(ProvincialKPI::class, 'province_id');
+    }
+
+    // Its classification over time, oldest first. Empty if it never moved.
+    public function classifications() {
+        return $this->hasMany(ProvinceClassification::class, 'province_id')->orderBy('effective_year');
+    }
+
+    // Its classification in $year.
+    public function tierIn(int $year): string {
+        return ProvinceClassification::tierOf($this->id, $year) ?? $this->category;
     }
 
     public function getProvincialDirectorAttribute() {

@@ -6,6 +6,9 @@
 // them. A screen that was already open when that happened would otherwise sit
 // on stale labels and stale numbers until the user navigated away and back.
 //
+// Moving a province to another classification (ProvinceClassificationService)
+// re-ranks the provinces in the same way, so it broadcasts the same event.
+//
 // KPICatalogController broadcasts KpiCatalogUpdated on every change; this
 // subscribes to it and asks Inertia to re-fetch just the props that depend on
 // the matrix. Authorization for the channel lives in routes/channels.php.

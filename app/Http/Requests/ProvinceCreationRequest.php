@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Province;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ProvinceCreationRequest extends FormRequest
 {
@@ -22,7 +24,7 @@ class ProvinceCreationRequest extends FormRequest
     {
         return [
             'name'                   => ['required', 'string', 'max:255', 'unique:provinces,name'],
-            'category'               => ['required', 'in:micro,small,medium,large'],
+            'category'               => ['required', Rule::in(Province::TIERS)],
             'admin_employee_id'      => ['required', 'string', 'max:50', 'unique:users,dost_employee_id'],
             'admin_email'            => ['required', 'email', 'unique:users,email'],
             'admin_password'         => ['required', 'string', 'min:8'],

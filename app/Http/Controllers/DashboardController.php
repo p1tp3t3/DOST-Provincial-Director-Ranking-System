@@ -7,6 +7,7 @@ use App\Models\KpiCorrectionRequest;
 use App\Models\KpiQuarterApproval;
 use App\Models\Region;
 use App\Models\User;
+use App\Services\KpiInsightService;
 use App\Services\ProvinceOverviewService;
 use App\Services\RankingRelease;
 use App\Services\RankingService;
@@ -230,13 +231,17 @@ class DashboardController extends Controller
         $province  = auth()->user()->province ?? abort(403, 'Your account is not assigned to a province.');
         $svc       = app(ProvinceOverviewService::class);
         $reporting = $svc->reporting($province->id);
+        $performance = $svc->performance($province->id);
+        $rankedYear  = ($performance['standing']['status'] ?? null) === 'ranked' ? $performance['standing']['year'] : null;
 
         return inertia('ProvincialDirector/Dashboard/Main', [
             'province'   => ['name' => $province->name, 'category' => $province->category],
             'categories' => collect(KPICategory::catalog())->map(fn($c) => [
                 'code' => $c['code'], 'name' => $c['name'], 'weight' => $c['weight'],
             ])->values(),
-            ...$svc->performance($province->id),
+            ...$performance,
+            // The latest released year's closest wins; the full page is /insights.
+            'closest_wins' => $rankedYear ? app(KpiInsightService::class)->closestWins($province->id, $rankedYear) : null,
             'release'    => app(RankingRelease::class)->status($reporting['year']),
             'awaiting_approval' => [
                 'year'     => $reporting['year'],

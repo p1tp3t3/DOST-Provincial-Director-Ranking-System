@@ -30,8 +30,9 @@ class ActivityLogController extends Controller
 
     public function index()
     {
-        $logs = $this->scopeToUser(ActivityLog::with('user.profile'))
+        $logs = $this->scopeToUser(ActivityLog::with('user.profile', 'user.activeRole', 'user.region', 'user.provinces.region'))
                            ->latest('created_at')
+                           ->latest('id')
                            ->paginate(20);
 
         return inertia('Other/ActivityLogs/Main', [
@@ -56,7 +57,7 @@ class ActivityLogController extends Controller
             ->latest('created_at');
 
         if ($request->filled('type')) {
-            $query->where('type', $request->type);
+            $query->whereIn('type', ActivityLog::storedTypes($request->type));
         }
 
         $logs = $query->get()->map(function ($log) {
@@ -69,7 +70,7 @@ class ActivityLogController extends Controller
                 'name'        => trim("{$firstName} {$middleName}{$lastName}") ?: '—',
                 'employee_id' => $log->user?->dost_employee_id ?? '—',
                 'role'        => $log->user?->role ?? '—',
-                'type'        => $log->type,
+                'type'        => ActivityLog::reportKey($log->type),
                 'description' => $log->description,
                 'created_at'  => $log->created_at?->format('M d, Y g:i A'),
             ];

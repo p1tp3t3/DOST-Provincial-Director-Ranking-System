@@ -19,6 +19,8 @@ class KpiDeadlineController extends Controller
             'deadlines.*' => ['nullable', 'date'],
         ]);
 
+        $before = self::deadlines($year);
+
         foreach ([1, 2, 3, 4] as $quarter) {
             $date = $data['deadlines'][$quarter] ?? null;
             $key  = ['year' => $year, 'quarter' => $quarter];
@@ -30,8 +32,16 @@ class KpiDeadlineController extends Controller
             }
         }
 
-        ActivityLogHelper::setReportingDeadlines($year);
+        ActivityLogHelper::setReportingDeadlines($year, $before, self::deadlines($year));
 
         return back()->with('success', "Saved the {$year} reporting deadlines.");
+    }
+
+    // quarter => 'Y-m-d' for the year's deadlines.
+    private static function deadlines(int $year): array
+    {
+        return KpiReportingDeadline::where('year', $year)->get()
+            ->mapWithKeys(fn($d) => [(int) $d->quarter => $d->deadline->toDateString()])
+            ->all();
     }
 }

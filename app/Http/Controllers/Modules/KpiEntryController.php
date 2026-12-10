@@ -13,6 +13,8 @@ use App\Models\ProvincialDirectorKPI;
 use App\Models\User;
 use App\Services\KpiCorrectionService;
 use App\Services\KpiEntryService;
+use App\Services\KpiInsightService;
+use App\Services\KpiReasonService;
 use App\Services\RankingService;
 use Illuminate\Http\Request;
 use Illuminate\Contracts\Encryption\DecryptException;
@@ -150,7 +152,8 @@ class KpiEntryController extends Controller
             ->map(fn($c) => KpiCorrectionService::present($c))->values();
 
         return inertia('Kpi/Entry', [
-            'province'       => ['name' => $province->name, 'category' => $province->category],
+            // Its classification in the year shown, not today's.
+            'province'       => ['name' => $province->name, 'category' => $province->tierIn($year)],
             'director'       => $director ? ['id' => $director->id, 'name' => self::personName($director)] : null,
             'year'           => $year,
             'years'          => $years,
@@ -165,6 +168,15 @@ class KpiEntryController extends Controller
             'corrections'    => $corrections,
             // Only the province's own admin asks to reopen a locked period.
             'can_request'    => $user->role === 'provincial_admin',
+            // The province's reasons for its KPI results (KpiReasonService):
+            // kpi_id => { reason, by, at }, and the KPIs falling short that the
+            // screen asks a reason for. The province writes them; central
+            // office only reads them here.
+            'reasons'           => KpiReasonService::reasonsFor($provinceId, $year),
+            'reason_prompts'    => app(KpiInsightService::class)->shortfalls($provinceId, $year),
+            'reasons_open'      => app(KpiReasonService::class)->isOpen($provinceId, $year),
+            'can_write_reasons' => in_array($user->role, ['provincial_admin', 'provincial_director'], true),
+            'reason_max'        => KpiReasonService::MAX_LENGTH,
         ]);
     }
 
@@ -185,10 +197,10 @@ class KpiEntryController extends Controller
             }
         }
 
-        $this->entries->saveYear($provinceId, $year, $data['targets'] ?? [], $quarters, $request->user());
+        $changes = $this->entries->saveYear($provinceId, $year, $data['targets'] ?? [], $quarters, $request->user());
 
         $province = Province::find($provinceId);
-        ActivityLogHelper::updateKpiFigures($province->name, $year);
+        ActivityLogHelper::updateKpiFigures($province->name, $year, $changes);
 
         return back()->with('success', "Saved {$province->name}'s {$year} KPI figures.");
     }

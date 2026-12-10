@@ -82,8 +82,9 @@ class KpiEntryService
     //   $targets  — kpi_id => number|null, the year's targets
     //   $quarters — quarter => [kpi_id => number|null], accomplishments
     // Only the periods passed in are touched, and each must be open. A quarter
-    // whose figures change loses its director approval.
-    public function saveYear(int $provinceId, int $year, array $targets, array $quarters, User $by): void
+    // whose figures change loses its director approval. Returns what changed,
+    // for the activity log: [{kpi_id, period ('target' or a quarter), from, to}].
+    public function saveYear(int $provinceId, int $year, array $targets, array $quarters, User $by): array
     {
         if ($targets && !$this->areTargetsOpen($provinceId, $year)) {
             throw ValidationException::withMessages(['targets' => "The {$year} targets are locked. Request a correction to change them."]);
@@ -100,12 +101,14 @@ class KpiEntryService
         $directorId = $this->currentDirectorId($provinceId);
         $touched    = [];
         $changed    = [];   // periods whose figures changed: quarter number, or 'targets'
+        $changes    = [];
 
-        DB::transaction(function () use ($provinceId, $year, $targets, $quarters, $by, $entryKpis, $targetKpis, $directorId, &$touched, &$changed) {
+        DB::transaction(function () use ($provinceId, $year, $targets, $quarters, $by, $entryKpis, $targetKpis, $directorId, &$touched, &$changed, &$changes) {
             foreach ($targets as $kpiId => $value) {
                 if (!$targetKpis->has($kpiId)) continue;
-                if ($this->saveTarget($provinceId, (int) $kpiId, $year, $value, $directorId, $by->id)) {
+                if ($change = $this->saveTarget($provinceId, (int) $kpiId, $year, $value, $directorId, $by->id)) {
                     $changed['targets'] = true;
+                    $changes[] = ['kpi_id' => (int) $kpiId, 'period' => 'target'] + $change;
                 }
                 $touched[$kpiId] = true;
             }
@@ -113,8 +116,9 @@ class KpiEntryService
             foreach ($quarters as $quarter => $values) {
                 foreach ($values as $kpiId => $value) {
                     if (!$entryKpis->has($kpiId)) continue;
-                    if ($this->saveQuarterValue($provinceId, (int) $kpiId, $year, (int) $quarter, $value, $directorId, $by->id)) {
+                    if ($change = $this->saveQuarterValue($provinceId, (int) $kpiId, $year, (int) $quarter, $value, $directorId, $by->id)) {
                         $changed[(int) $quarter] = true;
+                        $changes[] = ['kpi_id' => (int) $kpiId, 'period' => (int) $quarter] + $change;
                     }
                     $touched[$kpiId] = true;
                 }
@@ -131,21 +135,24 @@ class KpiEntryService
         foreach (array_keys($changed) as $period) {
             $this->noteCorrectionUse($provinceId, $year, $period === 'targets' ? null : (int) $period);
         }
+
+        return $changes;
     }
 
-    // Returns whether the stored target changed.
-    private function saveTarget(int $provinceId, int $kpiId, int $year, $value, ?int $directorId, int $userId): bool
+    // Returns {from, to} when the stored target changed, else null.
+    private function saveTarget(int $provinceId, int $kpiId, int $year, $value, ?int $directorId, int $userId): ?array
     {
         $row = ProvincialDirectorKPI::firstOrNew(['province_id' => $provinceId, 'kpi_id' => $kpiId, 'year' => $year]);
         $new = self::toNumberString($value);
-        if ($row->exists && RankingService::parseNumber($row->target) === RankingService::parseNumber($new)) return false;
+        if ($row->exists && RankingService::parseNumber($row->target) === RankingService::parseNumber($new)) return null;
         $changed = $row->exists || $new !== null;
+        $old     = $row->exists ? self::toNumberString($row->target) : null;
 
         $row->target                 = $new;
         $row->provincial_director_id = $directorId ?? $row->provincial_director_id;
         $row->updated_by             = $userId;
         $row->save();
-        return $changed;
+        return $changed ? ['from' => $old, 'to' => $new] : null;
     }
 
     // Figures in a period changed while an approved correction held it open:
@@ -163,22 +170,23 @@ class KpiEntryService
         $correction->save();
     }
 
-    // Returns whether the stored value changed. A cleared value is kept as a
-    // null row so the KPI stays in quarterly mode (see rollUp).
-    private function saveQuarterValue(int $provinceId, int $kpiId, int $year, int $quarter, $value, ?int $directorId, int $userId): bool
+    // Returns {from, to} when the stored value changed, else null. A cleared
+    // value is kept as a null row so the KPI stays in quarterly mode (see rollUp).
+    private function saveQuarterValue(int $provinceId, int $kpiId, int $year, int $quarter, $value, ?int $directorId, int $userId): ?array
     {
         $new = ($value === null || $value === '') ? null : (float) $value;
         $row = KpiQuarterValue::firstOrNew([
             'province_id' => $provinceId, 'kpi_id' => $kpiId, 'year' => $year, 'quarter' => $quarter,
         ]);
-        if ($row->exists && $row->accomplished === $new) return false;
-        if (!$row->exists && $new === null) return false;
+        if ($row->exists && $row->accomplished === $new) return null;
+        if (!$row->exists && $new === null) return null;
+        $old = $row->exists ? self::toNumberString($row->accomplished) : null;
 
         $row->accomplished           = $new;
         $row->provincial_director_id = $directorId;
         $row->updated_by             = $userId;
         $row->save();
-        return true;
+        return ['from' => $old, 'to' => self::toNumberString($new)];
     }
 
     // Recounts a record-backed KPI (linkages, Facebook posts) per quarter from

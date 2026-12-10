@@ -22,6 +22,8 @@ import {
     RiArchiveStackFill,
     RiCheckboxCircleFill,
     RiFileEditFill,
+    RiLightbulbFlashFill,
+    RiLayoutColumnFill,
 } from '@remixicon/vue';
 
 const props = defineProps({
@@ -45,6 +47,7 @@ const tabs = computed(() => {
             return [
                 { name: 'Dashboard', href: '/dashboard', icon: RiDashboard2Fill },
                 { name: 'Province Directories', href: '/regions', icon: RiMapPin2Fill },
+                { name: 'Province Classification', href: '/classifications', icon: RiLayoutColumnFill },
                 { name: 'KPI Data Editor', href: '/kpi-data', icon: RiEdit2Fill },
                 { name: 'Correction Requests', href: '/kpi-corrections', icon: RiFileEditFill, badge: correctionInbox.value },
                 { name: 'KPI Catalog', href: '/kpi-catalog', icon: RiArchiveStackFill },
@@ -84,6 +87,7 @@ const tabs = computed(() => {
                     ]
                 },
                 { name: 'KPI Entry',       href: '/provincial-kpi', icon: RiEdit2Fill },
+                { name: 'Performance Insights', href: '/insights',  icon: RiLightbulbFlashFill },
                 { name: 'Province Info',   href: '/province-info',  icon: RiMapPin2Fill },
                 { name: 'Employees',        href: '/employees',       icon: RiTeamFill  },
                 { name: 'Activity Logs',    href: '/activity-logs',   icon: RiListView  },
@@ -93,6 +97,7 @@ const tabs = computed(() => {
             return [
                 { name: 'Dashboard',  href: '/dashboard',      icon: RiDashboard2Fill     },
                 { name: 'KPI Review', href: '/provincial-kpi', icon: RiCheckboxCircleFill },
+                { name: 'Performance Insights', href: '/insights', icon: RiLightbulbFlashFill },
                 { name: 'Employees',  href: '/employees',      icon: RiTeamFill           },
                 { name: 'Reports',   href: '/provincial-director-report',    icon: RiFileList3Fill  },
             ];

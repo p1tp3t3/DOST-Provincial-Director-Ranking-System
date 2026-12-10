@@ -21,7 +21,8 @@
                     <div class="hero-score">{{ fmt(standing.total_pct) }}%</div>
                     <div v-if="standing.change" class="text-body-2 mt-1" :class="standing.change.points >= 0 ? 'text-success' : 'text-error'">
                         {{ standing.change.points >= 0 ? '▲' : '▼' }} {{ fmt(Math.abs(standing.change.points)) }} pts
-                        <span class="text-medium-emphasis">· {{ placesText(standing.change.places) }} vs {{ standing.previous_year }}</span>
+                        <span v-if="standing.change.previous_tier" class="text-medium-emphasis">vs {{ standing.previous_year }}, when it was <span class="text-capitalize">{{ standing.change.previous_tier }}</span></span>
+                        <span v-else class="text-medium-emphasis">· {{ placesText(standing.change.places) }} vs {{ standing.previous_year }}</span>
                     </div>
                     <div v-else class="text-body-2 text-medium-emphasis mt-1">{{ standing.adjective_label }}</div>
                 </div>
@@ -97,6 +98,29 @@
             </v-col>
         </v-row>
 
+        <!-- Closest wins: the smallest pushes to a better rating -->
+        <v-card v-if="closest_wins?.kpis?.length" border elevation="0" rounded="lg">
+            <div class="card-head">
+                <v-icon size="16" color="indigo">mdi-lightbulb-on-outline</v-icon>
+                <span>Closest wins</span>
+                <span class="text-caption text-medium-emphasis font-weight-regular">KPIs nearest the next rating, {{ closest_wins.year }}</span>
+                <v-btn variant="text" size="small" color="indigo" class="ml-auto" append-icon="mdi-arrow-right" @click="router.visit('/insights')">All insights</v-btn>
+            </div>
+            <v-divider />
+            <div v-for="(k, i) in closest_wins.kpis" :key="k.kpi_id" class="improve-row">
+                <span class="improve-num">{{ i + 1 }}</span>
+                <div class="flex-grow-1" style="min-width:0;">
+                    <div class="text-body-2">{{ k.name }}</div>
+                    <div class="text-caption text-medium-emphasis mt-1">{{ winText(k) }}</div>
+                </div>
+                <div class="win-gain">+{{ fmt(k.next.gain) }}<div class="text-caption text-medium-emphasis font-weight-regular">pts</div></div>
+            </div>
+            <div class="win-total">
+                Together <strong>+{{ fmt(closest_wins.total_gain) }} pts</strong><template v-if="closest_wins.gap_to_next_rank">;
+                #{{ closest_wins.gap_to_next_rank.rank }} in the tier was {{ fmt(closest_wins.gap_to_next_rank.points) }} pts ahead</template>.
+            </div>
+        </v-card>
+
         <v-row v-if="standing?.status === 'ranked'" dense>
             <!-- Where the points are lost -->
             <v-col cols="12" md="7">
@@ -169,19 +193,24 @@ const props = defineProps({
     province:          { type: Object, required: true },
     categories:        { type: Array,  default: () => [] },   // [{ code, name, weight }]
     // { year, previous_year, status, tier, rank, tier_size, bucket, total_pct, adjective_label,
-    //   change: { points, places } | null, gap_to_next_rank: { rank, points } | null,
+    //   change: { points, places, previous_tier } | null — places null and previous_tier
+    //   set when the province was in another classification that year,
+    //   gap_to_next_rank: { rank, points } | null,
     //   gap_to_next_group: { group, points } | null }
     standing:          { type: Object, default: null },
     improvement:       { type: Array,  default: () => [] },
     versus_tier:       { type: Object, default: null },
-    trend:             { type: Array,  default: () => [] },   // [{ year, total_pct, rank, tier_size }]
+    trend:             { type: Array,  default: () => [] },   // [{ year, total_pct, rank, tier_size, tier }]
     awaiting_approval: { type: Object, required: true },      // { year, expected, quarters: [{ quarter, entered }] }
     // The current year's ranking release: { year, released, submitted, total, deadline }
     release:           { type: Object, default: null },
+    // { year, kpis: [{ name, rating, accomplished, derived, inputs, next: { rating, goal, change, gain, direction } }],
+    //   total_gain, gap_to_next_rank } — see KpiInsightService::closestWins.
+    closest_wins:      { type: Object, default: null },
 });
 
 // A catalog edit (weights, categories) changes the scores everywhere.
-useKpiCatalogSync(['categories', 'standing', 'improvement', 'versus_tier', 'trend', 'release']);
+useKpiCatalogSync(['categories', 'standing', 'improvement', 'versus_tier', 'trend', 'release', 'closest_wins']);
 
 const BUCKETS = { Top: '#ca8a04', Average: '#64748b', Low: '#9a3412' };
 const RATINGS = {
@@ -194,6 +223,7 @@ const pct = (n, d) => (d ? Math.max(0, Math.min(100, (n / d) * 100)) : 0);
 const formatShort = (iso) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 const gapText = (points) => (points > 0 ? `+${fmt(points)} pts` : 'level — tie-break');
 const placesText = (places) => (places > 0 ? `up ${places}` : places < 0 ? `down ${-places}` : 'same rank');
+const tierLabel  = (tier) => (tier ? tier.charAt(0).toUpperCase() + tier.slice(1) : '');
 const categoryName = (code) => props.categories.find(c => c.code === code)?.name ?? code;
 
 // A figure with no target scores nothing — say so, rather than "No data".
@@ -205,6 +235,16 @@ const figures = (k) => {
     if (missingTarget(k)) return `No target set · got ${k.accomplished}`;
     if (k.target !== null || k.accomplished !== null) return `Target ${k.target ?? '—'} · got ${k.accomplished ?? '—'}`;
     return k.actual_pct === null ? 'No data entered' : `${fmt(k.actual_pct)}% achieved`;
+};
+
+// "Satisfactory → Very Satisfactory: reach 10 (was 9)".
+const num = (v) => Number(v).toLocaleString(undefined, { maximumFractionDigits: 2 });
+const winText = (k) => {
+    const n = k.next;
+    const how = k.derived
+        ? `${num(n.goal)} delinquent of ${num(k.inputs.ongoing)} (was ${num(k.inputs.delinquent)})`
+        : `${n.direction === 'down' ? 'down to' : 'reach'} ${num(n.goal)} (was ${num(k.accomplished)})`;
+    return `${k.rating} → ${n.rating}: ${how}`;
 };
 
 // Each category is worth its weight in points, so that's the bar's scale.
@@ -235,7 +275,8 @@ const trendOptions = computed(() => ({
     xaxis: { categories: props.trend.map(t => t.year), labels: { style: { fontSize: '12px', colors: '#475569' } }, axisBorder: { color: '#cbd5e1' }, axisTicks: { show: false } },
     yaxis: { min: 0, max: 100, tickAmount: 4, labels: { formatter: (v) => `${v}%`, style: { colors: '#64748b' } } },
     grid: { borderColor: '#eef1f5', padding: { top: 8 } },
-    tooltip: { y: { formatter: (v, { dataPointIndex: i }) => `${v.toFixed(2)}% · #${props.trend[i].rank} of ${props.trend[i].tier_size}` } },
+    // Each year's rank is within that year's classification, so name it.
+    tooltip: { y: { formatter: (v, { dataPointIndex: i }) => `${v.toFixed(2)}% · #${props.trend[i].rank} of ${props.trend[i].tier_size} ${tierLabel(props.trend[i].tier)}` } },
 }));
 </script>
 
@@ -262,6 +303,8 @@ const trendOptions = computed(() => ({
 .improve-row:last-child { border-bottom: none; }
 .improve-num { width: 22px; height: 22px; border-radius: 50%; background: var(--bg-eef2ff); color: var(--tx-4338ca); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .improve-missed { text-align: right; font-weight: 700; color: #b91c1c; font-size: 15px; white-space: nowrap; }
+.win-gain { text-align: right; font-weight: 800; color: var(--tx-4f46e5); font-size: 17px; white-space: nowrap; line-height: 1.1; }
+.win-total { padding: 10px 16px; font-size: 13px; background: var(--bg-f8fafc); border-top: 1px solid var(--bd-f1f5f9); }
 
 .tier-row { padding: 10px 16px; border-bottom: 1px solid var(--bd-f1f5f9); }
 .tier-row:last-child { border-bottom: none; }

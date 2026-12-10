@@ -864,7 +864,8 @@ watch(kpiCategories, (cats) => {
 
 // Live: a catalog edit changes both the category labels and the scores derived
 // from their weights, so refresh the rankings alongside the matrix.
-useKpiCatalogSync(['kpi_categories', 'rankings_by_year']);
+// A province moved to another classification regroups the years in progress too.
+useKpiCatalogSync(['kpi_categories', 'rankings_by_year', 'pending_by_year']);
 
 // One leaderboard column per category, paired with the dynamic slot above.
 const categoryHeaders = computed(() =>

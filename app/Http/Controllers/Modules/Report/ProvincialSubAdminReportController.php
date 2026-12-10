@@ -186,16 +186,7 @@ class ProvincialSubAdminReportController extends Controller
 
         $counts = $query->pluck('count', 'type');
 
-        return [
-            'login'    => $counts['login']    ?? 0,
-            'logout'   => $counts['logout']   ?? 0,
-            'create'   => $counts['create']   ?? 0,
-            'update'   => $counts['update']   ?? 0,
-            'delete'   => $counts['delete']   ?? 0,
-            'generate' => $counts['generate'] ?? 0,
-            'export'   => $counts['export']   ?? 0,
-            'view'     => $counts['view']     ?? 0,
-        ];
+        return ActivityLog::reportCounts($counts);
     }
 
     private function get_recent_logs(?int $provinceId, int $limit = 8): array
@@ -214,7 +205,7 @@ class ProvincialSubAdminReportController extends Controller
                 'name'        => trim(($log->user?->profile?->first_name ?? '') . ' ' . ($log->user?->profile?->last_name ?? '')),
                 'dost_id'     => $log->user?->dost_employee_id ?? '—',
                 'role'        => $log->user?->role ?? '—',
-                'type'        => $log->type,
+                'type'        => ActivityLog::reportKey($log->type),
                 'description' => $log->description,
                 'created_at'  => $log->created_at?->format('M d, Y g:i A'),
             ])->toArray();

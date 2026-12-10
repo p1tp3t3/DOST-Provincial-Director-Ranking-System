@@ -141,6 +141,9 @@ class UserController extends Controller
             return response()->json(['message' => 'You can only delete users in your own province.'], 403);
         }
 
+        // Read now what the audit line shows; the rows go with the account.
+        $user->loadMissing('profile', 'provinces', 'activeRole');
+
         DB::beginTransaction();
         try {
             $profile = $user->profile;

@@ -9,7 +9,9 @@ use Illuminate\Foundation\Events\Dispatchable;
 /**
  * Fired whenever the shared KPI catalog changes (a KPI added, its weight/category
  * edited, or soft-deleted) — anything that affects RankingService's live scoring
- * for every province.
+ * for every province. Also fired, with action 'reclassified' and no KPI (id 0,
+ * the province's name as kpiName), when a province is moved to another
+ * classification, which regroups and re-ranks the provinces the same way.
  *
  * Broadcast to every authenticated user, because every role has a screen that
  * renders category names, weights, or the scores derived from them: the
@@ -24,7 +26,7 @@ class KpiCatalogUpdated implements ShouldBroadcastNow
     use Dispatchable;
 
     public function __construct(
-        public string $action,   // 'created' | 'updated' | 'deleted'
+        public string $action,   // 'created' | 'updated' | 'bulk_updated' | 'deleted' | 'reclassified'
         public int $kpiId,
         public ?string $kpiName = null,
         public ?int $categoryId = null,

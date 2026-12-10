@@ -35,4 +35,27 @@ return [
         ],
     ],
 
+    // AI recommendations on the Performance Insights page (KpiRecommendationService).
+    // Off until DOST clears sending KPI figures and the provinces' reasons to
+    // an outside AI service: nothing is sent while AI_RECOMMENDATIONS_ENABLED
+    // is false or the chosen provider's key is empty.
+    'ai' => [
+        'recommendations' => (bool) env('AI_RECOMMENDATIONS_ENABLED', false),
+        'provider'        => env('AI_PROVIDER', 'gemini'),   // gemini · anthropic
+    ],
+
+    // Google's Gemini API. A key comes from Google AI Studio. On the free
+    // tier Google may use what is sent to improve its products, and people
+    // may read it; a key on a billed project is a paid service.
+    'gemini' => [
+        'key'   => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+    ],
+
+    // Anthropic's Claude API, the other choice for AI_PROVIDER.
+    'anthropic' => [
+        'key'   => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
+    ],
+
 ];

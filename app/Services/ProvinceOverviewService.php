@@ -74,6 +74,7 @@ class ProvinceOverviewService
                     'total_pct' => $pair[1]['total_pct'],
                     'rank'      => $pair[1]['rank'],
                     'tier_size' => $pair[1]['tier_size'],
+                    'tier'      => $pair[1]['category'],
                 ])->values()->all(),
         ];
     }
@@ -86,7 +87,7 @@ class ProvinceOverviewService
         return $at ? Carbon::parse($at)->toIso8601String() : null;
     }
 
-    private static function tierAndRow(array $ranking, int $provinceId): array
+    public static function tierAndRow(array $ranking, int $provinceId): array
     {
         foreach ($ranking as $tierRows) {
             foreach ($tierRows as $row) {
@@ -97,18 +98,22 @@ class ProvinceOverviewService
     }
 
     // Points and places since the previous year; null unless ranked in both.
+    // Places are null when the province was in another classification then:
+    // a rank among Small provinces says nothing about one among Medium ones.
     private static function change(array $mine, ?array $previous): ?array
     {
         if (!$previous || $mine['status'] !== 'ranked' || $previous['status'] !== 'ranked') return null;
 
+        $sameTier = $previous['category'] === $mine['category'];
         return [
-            'points' => round($mine['total_pct'] - $previous['total_pct'], 2),
-            'places' => $previous['rank'] - $mine['rank'],
+            'points'        => round($mine['total_pct'] - $previous['total_pct'], 2),
+            'places'        => $sameTier ? $previous['rank'] - $mine['rank'] : null,
+            'previous_tier' => $sameTier ? null : $previous['category'],
         ];
     }
 
     // Score needed to draw level with the province one rank higher.
-    private static function gapToNextRank(array $ranked, array $mine): ?array
+    public static function gapToNextRank(array $ranked, array $mine): ?array
     {
         if ($mine['rank'] <= 1) return null;
         $above = collect($ranked)->firstWhere('rank', $mine['rank'] - 1);
