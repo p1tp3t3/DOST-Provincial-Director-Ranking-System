@@ -17,8 +17,8 @@ import { Link } from '@inertiajs/vue3';
             <div class="max-w-7xl mx-auto px-4 md:px-6 py-12">
                 <div class="grid md:grid-cols-4 gap-8 mb-8">
                     <div>
-                        <h4 class="font-bold mb-4">PRISM</h4>
-                        <p class="text-sm text-indigo-200">Provincial Science and Technology Office Ranking and Information System for Management - Department of Science and Technology</p>
+                        <h4 class="font-bold mb-4">MIRROR</h4>
+                        <p class="text-sm text-indigo-200">Monitoring and Information for Ranking and Review of Office Results - Department of Science and Technology</p>
                     </div>
                     <div>
                         <h4 class="font-bold mb-4">Quick Links</h4>

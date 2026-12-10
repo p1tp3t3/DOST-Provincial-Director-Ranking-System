@@ -10,7 +10,8 @@ import { computed, ref } from 'vue';
 // toggles the `theme-dark` class on <html>, which swaps the app's own colour
 // variables (resources/css/app.css).
 
-const STORAGE_KEY = 'prism-color-mode';
+const STORAGE_KEY     = 'mirror-color-mode';
+const OLD_STORAGE_KEY = 'prism-color-mode';   // its name before the system was renamed MIRROR
 const MODES = ['light', 'dark', 'system'];
 
 const media = typeof window !== 'undefined' && window.matchMedia
@@ -19,7 +20,7 @@ const media = typeof window !== 'undefined' && window.matchMedia
 
 const readPreference = () => {
     try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(OLD_STORAGE_KEY);
         return MODES.includes(saved) ? saved : 'light';
     } catch {
         return 'light';

@@ -170,7 +170,7 @@ const featureGroups = computed(() => [
         items: [
             { icon: RiDashboard3Line, title: 'Performance Dashboard',
               text: 'See PSTO rankings four ways - an awards podium, a sortable table, year-over-year trends, and a map - filterable by island, region, size tier, and category.' },
-            { icon: RiTrophyLine, title: 'PRISM Ranking Matrix',
+            { icon: RiTrophyLine, title: 'MIRROR Ranking Matrix',
               text: `${kpiCount.value} weighted indicators across ${categoryWeightList.value}. Each result is rated from Outstanding to Poor, and offices are ranked against others of the same size.` },
             { icon: RiHeartPulseLine, title: 'KPI Health',
               text: 'Spot the strongest and weakest indicators across all offices, with a rating breakdown for each KPI and the PSTOs behind every rating.' },
@@ -331,7 +331,7 @@ const sampleDirector = computed(() => {
                     <a href="/" class="flex items-center gap-3" style="text-decoration:none">
                         <img src="/assets/logo.png" alt="DOST" class="w-10 h-10 rounded-lg object-contain" />
                         <div class="leading-tight">
-                            <div class="font-extrabold dost-ink text-lg tracking-tight">DOST PRISM</div>
+                            <div class="font-extrabold dost-ink text-lg tracking-tight">DOST MIRROR</div>
                             <div class="text-[11px] text-slate-500 hidden sm:block">Developed by Region IX</div>
                         </div>
                     </a>
@@ -399,15 +399,15 @@ const sampleDirector = computed(() => {
                                 <span class="hero-tagline-sep">-</span>
                                 <span class="hero-tagline-sub">Solutions and Opportunities for All</span>
                             </div>
-                            <!-- PRISM is the headline; the full name below spells it out with the
-                                 five source letters (P·R·I·S·M) picked out in the accent color.
+                            <!-- MIRROR is the headline; the full name below spells it out with the
+                                 six source letters (M·I·R·R·O·R) picked out in the accent color.
                                  Keep each line on one source line: Vue drops whitespace-only text
                                  between tags when it contains a newline, which would glue words. -->
                             <h1 class="hero-title">
-                                <span class="hero-acronym">PRISM</span>
+                                <span class="hero-acronym">MIRROR</span>
                                 <span class="hero-fullname">
-                                    <span class="hero-fullname-line"><span class="hero-initial">P</span>rovincial <span class="hero-fullname-minor">Science and Technology Office</span></span>
-                                    <span class="hero-fullname-line"><span class="hero-initial">R</span>anking <span class="hero-fullname-conn">&amp;</span> <span class="hero-initial">I</span>nformation <span class="hero-initial">S</span>ystem <span class="hero-fullname-conn">for</span> <span class="hero-initial">M</span>anagement</span>
+                                    <span class="hero-fullname-line"><span class="hero-initial">M</span>onitoring <span class="hero-fullname-conn">and</span> <span class="hero-initial">I</span>nformation</span>
+                                    <span class="hero-fullname-line"><span class="hero-fullname-conn">for</span> <span class="hero-initial">R</span>anking <span class="hero-fullname-conn">and</span> <span class="hero-initial">R</span>eview <span class="hero-fullname-conn">of</span> <span class="hero-initial">O</span>ffice <span class="hero-initial">R</span>esults</span>
                                 </span>
                             </h1>
                             <div class="mt-10 flex flex-wrap gap-3">
@@ -514,10 +514,10 @@ const sampleDirector = computed(() => {
         <section id="system" class="py-24 lg:py-32 bg-slate-50">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
                 <div class="eyebrow">The Platform</div>
-                <h2 class="section-title">PRISM</h2>
+                <h2 class="section-title">MIRROR</h2>
                 <p class="section-lead mx-auto">
-                    PRISM - the Provincial Science and Technology Office Ranking &amp; Information System
-                    for Management - is DOST's centralized platform for monitoring, evaluating, and ranking
+                    MIRROR - Monitoring and Information for Ranking and Review of Office Results - is
+                    DOST's centralized platform for monitoring, evaluating, and ranking
                     Provincial Science and Technology Offices (PSTOs) across the Philippines.
                 </p>
                 <p class="mt-5 text-lg text-slate-600 leading-relaxed">
@@ -671,7 +671,7 @@ const sampleDirector = computed(() => {
                                             </div>
                                             <div class="prov-row">
                                                 <RiBarChart2Line class="prov-row-icon" />
-                                                <span>Evaluated annually via PRISM</span>
+                                                <span>Evaluated annually via MIRROR</span>
                                             </div>
                                         </div>
 
@@ -708,20 +708,20 @@ const sampleDirector = computed(() => {
 
                                         <v-divider class="my-3" />
 
-                                        <!-- PRISM scoring teaser -->
-                                        <div class="prov-prism">
-                                            <div class="prov-prism-head">PRISM Scoring Framework</div>
-                                            <div class="prov-prism-bar">
+                                        <!-- MIRROR scoring teaser -->
+                                        <div class="prov-mirror">
+                                            <div class="prov-mirror-head">MIRROR Scoring Framework</div>
+                                            <div class="prov-mirror-bar">
                                                 <!-- Narrow slices drop the name and show the percent alone,
                                                      so the label still fits whatever the split happens to be. -->
                                                 <div
                                                     v-for="cat in scoringCategories"
                                                     :key="cat.code"
-                                                    class="prov-prism-seg"
+                                                    class="prov-mirror-seg"
                                                     :style="{ width: `${cat.pct}%`, background: cat.color, fontSize: cat.pct < 15 ? '9px' : null }"
                                                 >{{ cat.pct < 15 ? cat.label : `${cat.name} ${cat.label}` }}</div>
                                             </div>
-                                            <div class="prov-prism-labels">{{ kpiCount }} indicators · {{ categoryCount }} categories · evaluated annually</div>
+                                            <div class="prov-mirror-labels">{{ kpiCount }} indicators · {{ categoryCount }} categories · evaluated annually</div>
                                         </div>
 
                                         <v-divider class="my-3" />
@@ -761,13 +761,13 @@ const sampleDirector = computed(() => {
                 <div class="flex items-end justify-between mb-12">
                     <div>
                         <div class="eyebrow">News &amp; Updates</div>
-                        <h2 class="section-title">Latest from DOST PRISM</h2>
+                        <h2 class="section-title">Latest from DOST MIRROR</h2>
                     </div>
                 </div>
 
                 <div v-if="!blogs.length" class="text-center py-16 text-slate-400">
                     <p class="text-lg font-medium">No news yet.</p>
-                    <p class="text-base mt-1">Check back soon for updates from DOST PRISM.</p>
+                    <p class="text-base mt-1">Check back soon for updates from DOST MIRROR.</p>
                 </div>
 
                 <div v-else class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -822,7 +822,7 @@ const sampleDirector = computed(() => {
                     <div class="md:col-span-2">
                         <div class="flex items-center gap-3">
                             <img src="/assets/logo.png" alt="DOST" class="w-9 h-9 rounded-lg object-contain bg-white p-0.5" />
-                            <span class="font-bold text-white text-lg">DOST PRISM</span>
+                            <span class="font-bold text-white text-lg">DOST MIRROR</span>
                         </div>
                         <p class="mt-4 text-base max-w-md leading-relaxed" style="color:#9fb6d4">
                             An initiative of the Department of Science and Technology to promote excellence,
@@ -974,7 +974,7 @@ const sampleDirector = computed(() => {
     filter: drop-shadow(0 4px 22px rgba(2,12,30,.55));
 }
 
-/* What PRISM stands for — a caption under the acronym, tied to it by the rule on the left. */
+/* What MIRROR stands for — a caption under the acronym, tied to it by the rule on the left. */
 .hero-fullname {
     display: block; margin-top: 18px; padding-left: 18px;
     border-left: 3px solid rgba(110,193,255,.8);
@@ -983,7 +983,6 @@ const sampleDirector = computed(() => {
 }
 .hero-fullname-line { display: block; text-wrap: balance; }
 .hero-fullname-line + .hero-fullname-line { margin-top: 2px; }
-.hero-fullname-minor { font-size: .64em; font-weight: 600; color: rgba(234,242,251,.72); letter-spacing: .01em; }
 .hero-fullname-conn  { font-weight: 500; color: rgba(234,242,251,.6); }
 .hero-initial        { color: #6ec1ff; font-weight: 800; }
 

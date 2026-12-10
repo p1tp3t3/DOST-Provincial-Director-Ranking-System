@@ -10,11 +10,11 @@ self.addEventListener('push', (event) => {
     try {
         payload = event.data.json();
     } catch {
-        payload = { title: 'PRISM', body: event.data.text() };
+        payload = { title: 'MIRROR', body: event.data.text() };
     }
 
-    const { title = 'PRISM', ...options } = payload;
-    // Always the PRISM logo, even if a push arrives without one.
+    const { title = 'MIRROR', ...options } = payload;
+    // Always the MIRROR logo, even if a push arrives without one.
     options.icon  ??= LOGO;
     options.badge ??= LOGO;
     event.waitUntil(self.registration.showNotification(title, options));

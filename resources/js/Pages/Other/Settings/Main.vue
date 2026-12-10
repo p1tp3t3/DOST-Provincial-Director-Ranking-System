@@ -279,7 +279,7 @@ const accountRows = computed(() => {
 
 // ── System info rows ──────────────────────────────────────────
 const systemRows = [
-    { label: 'Application', value: 'PRISM - Provincial Science and Technology Office Ranking and Information System for Management' },
+    { label: 'Application', value: 'MIRROR - Monitoring and Information for Ranking and Review of Office Results' },
     { label: 'Framework',   value: 'Laravel 11 + Inertia.js + Vue 3' },
     { label: 'Environment', value: import.meta.env.MODE === 'production' ? 'Production' : 'Development' },
 ];

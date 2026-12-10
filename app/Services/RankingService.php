@@ -77,7 +77,7 @@ class RankingService
         return $out;
     }
 
-    // Official PRISM standing for a subset of provinces (e.g. one region). Each
+    // Official MIRROR standing for a subset of provinces (e.g. one region). Each
     // province keeps the rank and bucket it earned against every province in its
     // tier nationally — unlike rankByYear($year, $provinceIds), which re-ranks the
     // subset among itself. Only rows for $provinceIds are returned; each row's

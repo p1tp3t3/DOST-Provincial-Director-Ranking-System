@@ -378,7 +378,7 @@
                         <div class="d-flex align-center justify-space-between flex-wrap gap-3 mb-2">
                             <div class="d-flex align-center gap-2">
                                 <v-icon size="15" color="indigo">mdi-trophy-outline</v-icon>
-                                <span class="text-body-2 font-weight-bold">PRISM Ranking Matrix</span>
+                                <span class="text-body-2 font-weight-bold">MIRROR Ranking Matrix</span>
                                 <v-tooltip location="bottom" max-width="360">
                                     <template #activator="{ props: tip }">
                                         <v-chip v-bind="tip" size="x-small" variant="tonal" color="blue-grey" prepend-icon="mdi-information-outline" class="cursor-pointer">
@@ -386,7 +386,7 @@
                                         </v-chip>
                                     </template>
                                     <div class="pa-2" style="max-width:340px;">
-                                        <div class="font-weight-bold mb-1">Weighted PRISM Matrix Score</div>
+                                        <div class="font-weight-bold mb-1">Weighted MIRROR Matrix Score</div>
 
                                         <div class="text-caption font-weight-medium mt-1">How each of the {{ scoredKpiCount }} KPIs is scored</div>
                                         <ul class="text-caption" style="margin:2px 0 0; padding-left:16px; list-style:disc; line-height:1.6; opacity:.85;">
@@ -1580,7 +1580,7 @@ watch(searchTarget, async (province) => {
 .dashboard-root :deep(.font-weight-black) { font-weight: 600 !important; }
 .dashboard-root :deep(.font-weight-medium) { font-weight: 500 !important; }
 
-/* Section titles (Best / Better / Good Performers, PRISM Ranking Matrix,
+/* Section titles (Best / Better / Good Performers, MIRROR Ranking Matrix,
    podium banner) - semibold + tighter tracking, but still Inter, so they
    sit in the same family as the rows beneath them. */
 .dashboard-root .chart-header :deep(.font-weight-bold),
@@ -1850,7 +1850,7 @@ html.theme-dark .podium-banner {
 :deep(.v-field__input input)::placeholder { font-size: 17px; }
 :deep(.v-field__label)                    { font-size: 16px; }
 
-/* Data tables (PRISM ranking matrix) */
+/* Data tables (MIRROR ranking matrix) */
 :deep(.v-data-table) { font-size: 17px !important; }
 :deep(.v-data-table th) { font-size: 14px !important; }
 

@@ -24,8 +24,8 @@ const year = new Date().getFullYear();
                     <a href="/" class="flex items-center gap-3" style="text-decoration:none">
                         <img src="/assets/logo.png" alt="DOST" class="w-10 h-10 rounded-lg object-contain" />
                         <div class="leading-tight">
-                            <div class="font-extrabold text-[#082f5f] text-lg tracking-tight">DOST PRISM</div>
-                            <div class="text-[11px] text-slate-500 hidden sm:block">Ranking &amp; Information System</div>
+                            <div class="font-extrabold text-[#082f5f] text-lg tracking-tight">DOST MIRROR</div>
+                            <div class="text-[11px] text-slate-500 hidden sm:block">Monitoring and Information for Ranking and Review of Office Results</div>
                         </div>
                     </a>
                     <nav class="flex items-center gap-2">
@@ -90,7 +90,7 @@ const year = new Date().getFullYear();
             <!-- ── Related posts ──────────────────────────────────────────── -->
             <section class="bg-slate-50 py-16">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6">
-                    <h2 class="text-xl font-bold text-slate-900 mb-8">More from DOST PRISM</h2>
+                    <h2 class="text-xl font-bold text-slate-900 mb-8">More from DOST MIRROR</h2>
                     <div class="grid sm:grid-cols-2 gap-6">
                         <v-card v-for="r in related" :key="r.slug" :href="`/blog/${r.slug}`" variant="flat" class="related-card">
                             <v-img :src="r.image" :alt="r.title" cover width="120" min-height="100" class="related-img" />

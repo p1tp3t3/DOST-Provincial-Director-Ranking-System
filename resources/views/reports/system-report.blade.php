@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>System Report - PRISM</title>
+    <title>System Report - MIRROR</title>
     <style>
         * { margin:0; padding:0; box-sizing:border-box; }
         body { font-family:'DejaVu Sans',Arial,sans-serif; font-size:10px; color:#1e293b; background:#fff; }
@@ -110,7 +110,7 @@
             <tr>
                 <td style="vertical-align:top;">
                     <h1>System Report</h1>
-                    <div class="sub">PRISM - DOST Philippines</div>
+                    <div class="sub">MIRROR - DOST Philippines</div>
                 </td>
                 <td class="meta" style="vertical-align:top;">
                     <div>Period: {{ $date_from }} - {{ $date_to }}</div>
@@ -249,7 +249,7 @@
     <div class="footer">
         <table>
             <tr>
-                <td>DOST - PRISM</td>
+                <td>DOST - MIRROR</td>
                 <td style="text-align:right;">Confidential - For Internal Use Only</td>
             </tr>
         </table>

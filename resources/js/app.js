@@ -46,13 +46,13 @@ installColorMode(vuetify.theme)
 const PUBLIC_PAGES = ['Auth/', 'Landing/', 'Other/Maintenance/'];
 
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || 'MIRROR';
 
 createInertiaApp({
-    // Browser tab reads "DOST - PRISM | Dashboard". Every page passes a short,
+    // Browser tab reads "DOST - MIRROR | Dashboard". Every page passes a short,
     // ideally one-word name via <Head title="…">; a page that passes none
     // falls back to the bare app name rather than showing a stray separator.
-    title: (title) => title ? `DOST - PRISM | ${title}` : 'DOST - PRISM',
+    title: (title) => title ? `DOST - MIRROR | ${title}` : 'DOST - MIRROR',
     resolve: (name) => {
         const pages = import.meta.glob('./Pages/**/*.vue', { eager: true });
         const page  = pages[`./Pages/${name}.vue`];

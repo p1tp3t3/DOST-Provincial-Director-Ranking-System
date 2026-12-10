@@ -58,7 +58,7 @@
             <tr>
                 <td>
                     <h1>Provincial Director Rankings Report</h1>
-                    <div class="sub">PRISM - DOST Philippines</div>
+                    <div class="sub">MIRROR - DOST Philippines</div>
                 </td>
                 <td class="meta">
                     <div>Year: {{ $year }}</div>
@@ -151,7 +151,7 @@
     <div class="footer">
         <table>
             <tr>
-                <td>DOST - PRISM</td>
+                <td>DOST - MIRROR</td>
                 <td style="text-align:right;">Confidential - For Internal Use Only</td>
             </tr>
         </table>

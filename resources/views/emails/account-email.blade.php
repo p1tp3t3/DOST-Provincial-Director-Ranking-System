@@ -14,6 +14,6 @@
         <li><strong>Email:</strong> {{ $email }}</li>
         <li><strong>Password:</strong> {{ $password }}</li>
     </ul>
-    <p>Log in to PRISM with your employee no. or email, and change your password as soon as possible.</p>
+    <p>Log in to MIRROR with your employee no. or email, and change your password as soon as possible.</p>
 </body>
 </html>

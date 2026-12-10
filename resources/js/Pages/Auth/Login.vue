@@ -50,15 +50,15 @@ const features = [
             <!-- Center: Main content -->
             <div class="left-section flex-grow-1 d-flex flex-column justify-center" style="position:relative;">
 
-                <!-- PRISM system brand -->
-                <div class="prism-badge mb-4">
-                    <img src="/assets/logo.png" alt="PRISM" class="prism-badge-logo" />
-                    <span class="prism-badge-text">PRISM</span>
+                <!-- MIRROR system brand -->
+                <div class="mirror-badge mb-4">
+                    <img src="/assets/logo.png" alt="MIRROR" class="mirror-badge-logo" />
+                    <span class="mirror-badge-text">MIRROR</span>
                 </div>
 
-                <!-- PRISM full name -->
-                <div class="prism-fullname mb-7">
-                    Provincial Science and Technology Office Ranking and Information System for Management
+                <!-- MIRROR full name -->
+                <div class="mirror-fullname mb-7">
+                    Monitoring and Information for Ranking and Review of Office Results
                 </div>
 
                 <!-- Headline -->
@@ -98,8 +98,8 @@ const features = [
                     <div class="d-flex d-md-none align-center justify-center gap-3 mb-8">
                         <img src="/assets/logo.png" alt="DOST" style="width:44px;height:44px;object-fit:contain;" />
                         <div>
-                            <div class="text-h6 font-weight-black" style="color:#0047ab;">PRISM</div>
-                            <div class="text-caption text-medium-emphasis">Provincial Science and Technology Office Ranking IS</div>
+                            <div class="text-h6 font-weight-black" style="color:#0047ab;">MIRROR</div>
+                            <div class="text-caption text-medium-emphasis">Monitoring and Information for Ranking and Review of Office Results</div>
                         </div>
                     </div>
 
@@ -131,7 +131,7 @@ const features = [
                             <span class="text-caption text-medium-emphasis">Protected by enterprise-grade security</span>
                         </div>
                         <div class="text-caption text-medium-emphasis">
-                            © {{ new Date().getFullYear() }} PRISM · Department of Science and Technology
+                            © {{ new Date().getFullYear() }} MIRROR · Department of Science and Technology
                         </div>
                     </div>
 
@@ -217,27 +217,27 @@ const features = [
     filter: drop-shadow(0 1px 2px rgba(0,0,0,0.25));
 }
 
-/* PRISM brand lockup (center) */
-.prism-badge {
+/* MIRROR brand lockup (center) */
+.mirror-badge {
     display: inline-flex;
     align-items: center;
     gap: 10px;
     align-self: flex-start;   /* size to content, not the full column width */
 }
-.prism-badge-logo {
+.mirror-badge-logo {
     width: 26px;
     height: 26px;
     object-fit: contain;
     filter: drop-shadow(0 1px 2px rgba(0,0,0,0.25));
 }
-.prism-badge-text {
+.mirror-badge-text {
     color: #fff;
     font-size: 0.95rem;
     font-weight: 800;
     letter-spacing: 0.2em;
     line-height: 1;
 }
-.prism-fullname {
+.mirror-fullname {
     color: #fff;
     font-size: 0.82rem;
     font-weight: 500;

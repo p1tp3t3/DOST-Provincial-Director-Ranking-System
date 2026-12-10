@@ -1,7 +1,8 @@
-# Running PRISM
+# Running MIRROR
 
 How to get the system running, from a fresh clone to the background workers.
-PRISM is a Laravel 13 + Inertia (Vue 3, Vuetify 4) app on MySQL, with Laravel
+MIRROR (Monitoring and Information for Ranking and Review of Office Results)
+is a Laravel 13 + Inertia (Vue 3, Vuetify 4) app on MySQL, with Laravel
 Reverb for live updates and browser web push for reminders.
 
 1. [Requirements](#1-requirements)
@@ -43,12 +44,12 @@ php artisan key:generate
 
 ## 3. Configure `.env`
 
-Only the settings PRISM depends on are listed; everything else can stay as in `.env.example`.
+Only the settings MIRROR depends on are listed; everything else can stay as in `.env.example`.
 
 ### App and database
 
 ```dotenv
-APP_NAME=PRISM
+APP_NAME=MIRROR
 APP_URL=http://localhost          # the URL you open in the browser
 
 DB_CONNECTION=mysql
@@ -60,6 +61,11 @@ DB_PASSWORD=
 ```
 
 Create the database first (e.g. `CREATE DATABASE prism;`).
+
+The system was called PRISM before it was renamed MIRROR. The database, the
+server folder (`/var/www/prism`), the supervisor programs and the domain
+(`prism.dost9.ph`) keep their `prism` names, so existing servers need no changes
+for the rename.
 
 ### Queue, cache and sessions
 
@@ -185,7 +191,7 @@ Browsers only allow push notifications on **HTTPS** or **localhost /
 
 ## 7. Background workers
 
-Besides the web server, PRISM needs three processes:
+Besides the web server, MIRROR needs three processes:
 
 | Process | Command | What breaks without it |
 |---|---|---|
@@ -264,7 +270,7 @@ Leave them running while you work; stop each with `Ctrl+C`.
 3. Send yourself one:
 
    ```bash
-   php artisan tinker --execute="App\Helpers\NotificationHelper::notify(App\Models\User::where('dost_employee_id','provadmin_batanes')->first(), 'Test', 'Hello from PRISM', '/dashboard');"
+   php artisan tinker --execute="App\Helpers\NotificationHelper::notify(App\Models\User::where('dost_employee_id','provadmin_batanes')->first(), 'Test', 'Hello from MIRROR', '/dashboard');"
    ```
 
    It appears in the bell immediately (Reverb) and as a browser notification (web push).

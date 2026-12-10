@@ -22,7 +22,7 @@ class NotificationHelper
      *      broadcast over Reverb on the user's private channel
      *      (App.Models.User.{id}, event "system-notification") so an open bell
      *      shows it instantly;
-     *   2. web push — a browser notification, even with PRISM closed (users who
+     *   2. web push — a browser notification, even with MIRROR closed (users who
      *      haven't turned on browser notifications are skipped).
      *
      * The push is sent right away (an HTTP call per browser), so for many users
@@ -89,7 +89,7 @@ class NotificationHelper
         $message = (new WebPushMessage)
             ->title($title)
             ->body($body)
-            // PRISM logo as the notification image and (Android) status-bar badge.
+            // MIRROR logo as the notification image and (Android) status-bar badge.
             ->icon('/assets/logo.png')
             ->badge('/assets/logo.png')
             ->tag($tag)

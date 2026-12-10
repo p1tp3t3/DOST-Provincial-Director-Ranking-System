@@ -666,21 +666,21 @@ onBeforeUnmount(() => {
 /* Province panel — extra detail rows */
 .prov-row-sample { color: var(--tx-94a3b8); font-size: 12px; font-weight: 500; }
 
-/* Province panel — PRISM scoring mini-bar */
-.prov-prism-head {
+/* Province panel — MIRROR scoring mini-bar */
+.prov-mirror-head {
     font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
     color: var(--tx-94a3b8); margin-bottom: 8px;
 }
-.prov-prism-bar {
+.prov-mirror-bar {
     display: flex; height: 30px; border-radius: 8px; overflow: hidden;
     box-shadow: 0 2px 8px rgba(11,87,168,.12);
 }
-.prov-prism-seg {
+.prov-mirror-seg {
     display: flex; align-items: center; justify-content: center;
     font-size: 10.5px; font-weight: 700; color: #fff;
     text-shadow: 0 1px 2px rgba(0,0,0,.2); white-space: nowrap; overflow: hidden;
 }
-.prov-prism-labels {
+.prov-mirror-labels {
     font-size: 11.5px; color: var(--tx-94a3b8); margin-top: 7px; font-weight: 600; text-align: center;
 }
 

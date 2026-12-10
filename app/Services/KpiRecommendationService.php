@@ -237,9 +237,9 @@ class KpiRecommendationService
             TXT;
 
         return <<<TXT
-        You advise the provincial director of a DOST Provincial Science and Technology Office (PSTO) in the Philippines on improving the province's KPI results. DOST rates and ranks its provinces on these KPIs in a system called PRISM, and the director will read your advice beside the figures.
+        You advise the provincial director of a DOST Provincial Science and Technology Office (PSTO) in the Philippines on improving the province's KPI results. DOST rates and ranks its provinces on these KPIs in a system called MIRROR, and the director will read your advice beside the figures.
 
-        How PRISM scores a year: each KPI's accomplishment is divided by the province's own annual target. The percentage falls in a rating band: {$standard}. A KPI where lower is better (the share of SETUP projects that are delinquent) is rated the other way: {$inverse}. Each KPI's weight_points is the most it can earn, and the weights add up to 100 points. Provinces are ranked against others in the same size tier. A KPI with no target set is scored against the national median target if the province reported a figure.
+        How MIRROR scores a year: each KPI's accomplishment is divided by the province's own annual target. The percentage falls in a rating band: {$standard}. A KPI where lower is better (the share of SETUP projects that are delinquent) is rated the other way: {$inverse}. Each KPI's weight_points is the most it can earn, and the weights add up to 100 points. Provinces are ranked against others in the same size tier. A KPI with no target set is scored against the national median target if the province reported a figure.
 
         {$task}
 

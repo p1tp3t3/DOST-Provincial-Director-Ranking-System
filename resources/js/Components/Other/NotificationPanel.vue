@@ -12,7 +12,7 @@
                     plus a weekly reminder about missing accomplishments.
                 </template>
                 <template v-else>
-                    Get PRISM updates and reminders as browser notifications.
+                    Get MIRROR updates and reminders as browser notifications.
                 </template>
                 <div v-if="push.error.value" class="text-error mt-2">{{ push.error.value }}</div>
             </v-card-text>
@@ -74,7 +74,7 @@
                         Browser notifications are on.
                     </template>
                     <template v-else>
-                        Get PRISM reminders as browser notifications.
+                        Get MIRROR reminders as browser notifications.
                     </template>
                     <div v-if="push.error.value" class="text-error">{{ push.error.value }}</div>
                 </div>
@@ -185,13 +185,14 @@ const getsReminders = computed(() =>
 // already on, the browser blocks it, or "Not now" was picked in the last 7 days.
 // Chrome/Edge show their own prompt straight away; Firefox/Safari only allow it
 // after a click, so they get the in-app dialog whose button opens the prompt.
-const ASK_KEY     = 'prism-push-ask-dismissed-at';
+const ASK_KEY     = 'mirror-push-ask-dismissed-at';
+const OLD_ASK_KEY = 'prism-push-ask-dismissed-at';   // its name before the system was renamed MIRROR
 const ASK_COOLOFF = 7 * 24 * 60 * 60 * 1000;
 const askPush     = ref(false);
 
 const recentlyDismissed = () => {
     try {
-        return Date.now() - Number(localStorage.getItem(ASK_KEY) || 0) < ASK_COOLOFF;
+        return Date.now() - Number((localStorage.getItem(ASK_KEY) ?? localStorage.getItem(OLD_ASK_KEY)) || 0) < ASK_COOLOFF;
     } catch {
         return false;
     }

@@ -59,7 +59,7 @@
     <table>
         <tr>
             <td>
-                <div class="title">PRISM — Regional Report</div>
+                <div class="title">MIRROR — Regional Report</div>
                 <div class="sub">{{ $region['name'] }} ({{ ucfirst($region['island_under']) }}) &mdash; Department of Science and Technology — Philippines</div>
             </td>
             <td class="meta">
@@ -223,7 +223,7 @@
 <div class="footer">
     <table>
         <tr>
-            <td>PRISM - Provincial Science and Technology Office Ranking and Information System for Management</td>
+            <td>MIRROR - Monitoring and Information for Ranking and Review of Office Results</td>
             <td>CONFIDENTIAL — For internal use only</td>
         </tr>
     </table>
