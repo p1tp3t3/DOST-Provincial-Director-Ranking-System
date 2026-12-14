@@ -37,7 +37,7 @@ const features = [
             <!-- Top: Logo bar -->
             <div class="d-flex align-center gap-3 left-section" style="position:relative;">
                 <div class="logo-box">
-                    <img src="/assets/logo.png" alt="DOST" class="logo-img" />
+                    <img src="/assets/dost-logo.png" alt="DOST Logo" class="logo-img" />
                 </div>
                 <div>
                     <div class="text-white font-weight-black" style="font-size:1.05rem; line-height:1.2; letter-spacing:0.02em;">Department of Science and Technology</div>
@@ -96,7 +96,7 @@ const features = [
 
                     <!-- Mobile logo -->
                     <div class="d-flex d-md-none align-center justify-center gap-3 mb-8">
-                        <img src="/assets/logo.png" alt="DOST" style="width:44px;height:44px;object-fit:contain;" />
+                        <img src="/assets/logo.png" alt="MIRROR Logo" style="width:44px;height:44px;object-fit:contain;" />
                         <div>
                             <div class="text-h6 font-weight-black" style="color:#0047ab;">MIRROR</div>
                             <div class="text-caption text-medium-emphasis">Monitoring and Information for Ranking and Review of Office Results</div>

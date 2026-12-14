@@ -18,7 +18,7 @@ const year = new Date().getFullYear();
             <div class="max-w-7xl mx-auto px-4 sm:px-6">
                 <div class="flex items-center justify-between h-16">
                     <a href="/" class="flex items-center gap-3" style="text-decoration:none">
-                        <img src="/assets/logo.png" alt="DOST" class="w-10 h-10 rounded-lg object-contain" />
+                        <img src="/assets/logo.png" alt="MIRROR Logo" class="w-10 h-10 rounded-lg object-contain" />
                         <div class="leading-tight">
                             <div class="font-extrabold text-[#082f5f] text-lg tracking-tight">DOST MIRROR</div>
                             <div class="text-[11px] text-slate-500 hidden sm:block">Monitoring and Information for Ranking and Review of Office Results</div>

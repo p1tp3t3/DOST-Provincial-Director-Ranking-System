@@ -242,6 +242,7 @@ const onFeatureTabKey = (e, i) => {
 const year = new Date().getFullYear();
 const mobileOpen = ref(false);
 const rootEl = ref(null);
+let podiumIo = null;   // the Platform logo's observer (see below); kept to disconnect on unmount
 
 // Reveal-on-scroll. .reveal-on is added only after JS confirms it can run, so
 // without scripting the content stays fully visible (graceful degradation).
@@ -254,7 +255,36 @@ onMounted(() => {
         }
     }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
     rootEl.value.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+    // The podium rises each time it is (almost) fully on screen, so the whole
+    // rise is seen, and sinks back once less than 60% of it is in view, so
+    // scrolling away and back replays it. The gap between the two points keeps
+    // it from flickering when the page rests near one of them. .has-risen
+    // enables the sinking transition only after the first rise.
+    podiumIo = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+            if (e.intersectionRatio >= 0.89) e.target.classList.add('is-visible', 'has-risen');
+            else if (e.intersectionRatio < 0.6) e.target.classList.remove('is-visible');
+        }
+    }, { threshold: [0, 0.3, 0.6, 0.9, 1] });
+    rootEl.value.querySelectorAll('.podium').forEach((el) => podiumIo.observe(el));
 });
+onBeforeUnmount(() => podiumIo?.disconnect());
+
+// "Rising podium": the MIRROR logo in the Platform section, split into layers
+// (public/assets/podium). When it scrolls into view the bars rise out of the
+// floor line in podium order - bronze, silver, then gold - each reflection
+// growing down below the floor in step, and the DOST mark settles into the V
+// last. Scrolled out of view, it plays in reverse: the mark lifts away first,
+// then gold, silver and bronze sink back (`outDelay`). `travel` is how far
+// (% of the logo's height) a layer starts behind the floor line; reflections
+// all start 15.16% above it.
+const podiumBars = [
+    { name: 'bronze',     travel: 71.81, delay: 0,   outDelay: 460 },
+    { name: 'silver',     travel: 71.81, delay: 170, outDelay: 330 },
+    { name: 'gold-left',  travel: 86.4,  delay: 340, outDelay: 200 },
+    { name: 'gold-right', travel: 86.4,  delay: 440, outDelay: 120 },
+];
 
 const selectedProvince = ref(null);
 
@@ -329,7 +359,7 @@ const sampleDirector = computed(() => {
             <div class="max-w-7xl mx-auto px-4 sm:px-6">
                 <div class="flex items-center justify-between h-16">
                     <a href="/" class="flex items-center gap-3" style="text-decoration:none">
-                        <img src="/assets/logo.png" alt="DOST" class="w-10 h-10 rounded-lg object-contain" />
+                        <img src="/assets/logo.png" alt="MIRROR Logo" class="w-10 h-10 rounded-lg object-contain" />
                         <div class="leading-tight">
                             <div class="font-extrabold dost-ink text-lg tracking-tight">DOST MIRROR</div>
                             <div class="text-[11px] text-slate-500 hidden sm:block">Developed by Region IX</div>
@@ -389,7 +419,7 @@ const sampleDirector = computed(() => {
                     <div class="max-w-7xl mx-auto w-full">
                         <div class="hero-copy">
                             <div class="hero-badge">
-                                <img src="/assets/logo.png" alt="DOST" class="hero-badge-logo" />
+                                <img src="/assets/dost-logo.png" alt="DOST Logo" class="hero-badge-logo" />
                                 Department of Science and Technology
                                 <span class="hero-badge-sep">·</span>
                                 Developed by Region IX
@@ -402,9 +432,15 @@ const sampleDirector = computed(() => {
                             <!-- MIRROR is the headline; the full name below spells it out with the
                                  six source letters (M·I·R·R·O·R) picked out in the accent color.
                                  Keep each line on one source line: Vue drops whitespace-only text
-                                 between tags when it contains a newline, which would glue words. -->
+                                 between tags when it contains a newline, which would glue words.
+                                 The acronym stands on a glass line with its reflection below, as in
+                                 the logo; the reflection and the glint are drawn from data-text in
+                                 CSS, so the heading's text is still just "MIRROR". -->
                             <h1 class="hero-title">
-                                <span class="hero-acronym">MIRROR</span>
+                                <span class="mirror-word">
+                                    <span class="hero-acronym" data-text="MIRROR">MIRROR</span>
+                                    <span class="mirror-refl" data-text="MIRROR" aria-hidden="true"></span>
+                                </span>
                                 <span class="hero-fullname">
                                     <span class="hero-fullname-line"><span class="hero-initial">M</span>onitoring <span class="hero-fullname-conn">and</span> <span class="hero-initial">I</span>nformation</span>
                                     <span class="hero-fullname-line"><span class="hero-fullname-conn">for</span> <span class="hero-initial">R</span>anking <span class="hero-fullname-conn">and</span> <span class="hero-initial">R</span>eview <span class="hero-fullname-conn">of</span> <span class="hero-initial">O</span>ffice <span class="hero-initial">R</span>esults</span>
@@ -442,7 +478,10 @@ const sampleDirector = computed(() => {
                 <div class="grid lg:grid-cols-2 gap-16 items-center">
                     <div>
                         <div class="eyebrow">About the Agency</div>
-                        <h2 class="section-title">Department of Science and Technology</h2>
+                        <div class="about-title-row">
+                            <img src="/assets/dost-logo.png" alt="DOST Logo" class="about-logo" />
+                            <h2 class="section-title">Department of Science and Technology</h2>
+                        </div>
                         <p class="section-lead">
                             The Department of Science and Technology (DOST) is the primary government agency in the Philippines
                             responsible for the coordination and implementation of science, technology, and innovation (STI)
@@ -514,6 +553,19 @@ const sampleDirector = computed(() => {
         <section id="system" class="py-24 lg:py-32 bg-slate-50">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
                 <div class="eyebrow">The Platform</div>
+                <div class="podium" role="img" aria-label="MIRROR logo">
+                    <div class="podium-bars">
+                        <img v-for="b in podiumBars" :key="b.name" :src="`/assets/podium/${b.name}.png`" alt=""
+                             class="podium-layer" loading="lazy" decoding="async"
+                             :style="{ '--travel': `${b.travel}%`, '--delay': `${b.delay}ms`, '--out-delay': `${b.outDelay}ms` }" />
+                    </div>
+                    <div class="podium-reflections">
+                        <img v-for="b in podiumBars" :key="b.name" :src="`/assets/podium/${b.name}-refl.png`" alt=""
+                             class="podium-layer podium-layer--refl" loading="lazy" decoding="async"
+                             :style="{ '--travel': '-15.16%', '--delay': `${b.delay}ms`, '--out-delay': `${b.outDelay}ms` }" />
+                    </div>
+                    <img src="/assets/podium/mark.png" alt="" class="podium-layer podium-mark" loading="lazy" decoding="async" />
+                </div>
                 <h2 class="section-title">MIRROR</h2>
                 <p class="section-lead mx-auto">
                     MIRROR - Monitoring and Information for Ranking and Review of Office Results - is
@@ -821,7 +873,7 @@ const sampleDirector = computed(() => {
                 <div class="grid md:grid-cols-4 gap-10">
                     <div class="md:col-span-2">
                         <div class="flex items-center gap-3">
-                            <img src="/assets/logo.png" alt="DOST" class="w-9 h-9 rounded-lg object-contain bg-white p-0.5" />
+                            <img src="/assets/logo.png" alt="MIRROR Logo" class="w-9 h-9 rounded-lg object-contain bg-white p-0.5" />
                             <span class="font-bold text-white text-lg">DOST MIRROR</span>
                         </div>
                         <p class="mt-4 text-base max-w-md leading-relaxed" style="color:#9fb6d4">
@@ -963,15 +1015,59 @@ const sampleDirector = computed(() => {
 .hero-tagline-sub   { opacity: .85; font-weight: 500; }
 .hero-title { color: #fff; font-weight: 800; }
 
-/* The acronym — the headline. Gradient fill, so the shadow comes from a filter
-   (a text-shadow would paint over a background-clipped fill). */
-.hero-acronym {
-    display: inline-block;
+/* The acronym — the headline — standing on a glass line with its reflection
+   below, like the logo's bars. Gradient fill, so the shadow comes from a filter
+   (a text-shadow would paint over a background-clipped fill).
+   Figtree at line-height .95: the baseline sits .82em from the top of the line,
+   .13em above its bottom (measured); the reflection flips about that baseline. */
+.mirror-word {
+    position: relative; display: block; width: max-content;
     font-size: clamp(4rem, 9vw, 7.25rem); line-height: .95; letter-spacing: .04em;
+    padding-bottom: .3em;                       /* room for the reflection */
+}
+.hero-acronym, .mirror-refl {
+    display: block; position: relative;
     background: linear-gradient(100deg, #ffffff 0%, #d6ebff 45%, #6ec1ff 100%);
     -webkit-background-clip: text; background-clip: text;
     -webkit-text-fill-color: transparent; color: transparent;
-    filter: drop-shadow(0 4px 22px rgba(2,12,30,.55));
+}
+.hero-acronym { filter: drop-shadow(0 4px 22px rgba(2,12,30,.55)); }
+.mirror-refl {
+    position: absolute; top: 0; left: 0; width: 100%;
+    transform-origin: 50% .82em;
+    transform: translateY(.06em) scaleY(-1);
+    opacity: .42;
+    /* in the flipped box "to top" runs from the floor downward: strongest at the
+       baseline, gone a little over halfway down the letters */
+    -webkit-mask-image: linear-gradient(to top, #000 .13em, transparent .62em);
+            mask-image: linear-gradient(to top, #000 .13em, transparent .62em);
+    pointer-events: none; user-select: none;
+}
+.mirror-refl::before { content: attr(data-text); }
+/* the glass line between the word and its reflection */
+.mirror-word::after {
+    content: ""; position: absolute; left: -.12em; right: -.08em; top: .85em; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(142,197,255,.45) 18%, rgba(214,235,255,.6) 50%, rgba(142,197,255,.45) 82%, transparent);
+    pointer-events: none;
+}
+/* the glint: a bright band clipped to the letters, swept left to right every few
+   seconds; the reflection carries it too, slanted the other way */
+.hero-acronym::after, .mirror-refl::after {
+    content: attr(data-text);
+    position: absolute; inset: 0;
+    background: linear-gradient(105deg, transparent 44%, rgba(255,255,255,.95) 50%, transparent 56%) 100% 0 / 260% 100% no-repeat;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 10px rgba(170,220,255,.85));
+    animation: mirrorGlint 7s cubic-bezier(.45,.05,.35,1) 1.4s infinite;
+    pointer-events: none;
+}
+@keyframes mirrorGlint {
+    0%        { background-position: 100% 0; }   /* parked off the left edge */
+    20%, 100% { background-position: 0% 0; }     /* swept off the right edge, then rests */
+}
+@media (prefers-reduced-motion: reduce) {
+    .hero-acronym::after, .mirror-refl::after { content: none; animation: none; }
 }
 
 /* What MIRROR stands for — a caption under the acronym, tied to it by the rule on the left. */
@@ -1144,6 +1240,61 @@ const sampleDirector = computed(() => {
 .reveal--d3 { transition-delay: .28s; }
 @media (prefers-reduced-motion: reduce) {
     .reveal-on .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+
+/* ── Platform: rising podium logo ────────────────────────────────────────── */
+/* All layers share one 480×461 canvas. The floor line sits 85.84% down:
+   bars are clipped to above it, reflections to below it, so each part
+   appears to come out of the floor. Hidden start states only apply under
+   .reveal-on (JS running) and before .is-visible, and the transition only on
+   .is-visible, so hiding is instant and only the reveal animates. */
+.podium {
+    position: relative; width: clamp(170px, 20vw, 230px); aspect-ratio: 480 / 461;
+    margin: 22px auto 6px;
+}
+.podium-bars, .podium-reflections { position: absolute; inset: 0; }
+.podium-bars        { clip-path: inset(0 0 14.16% 0); }
+.podium-reflections { clip-path: inset(85.84% 0 0 0); }
+.podium-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.reveal-on .podium:not(.is-visible) .podium-layer { transform: translateY(var(--travel)); }
+.reveal-on .podium:not(.is-visible) .podium-mark  { transform: translateY(-14%) scale(.6); opacity: 0; }
+.reveal-on .podium.is-visible .podium-layer {
+    transition: transform .95s cubic-bezier(.16, 1, .3, 1) var(--delay, 0ms);
+}
+.reveal-on .podium.is-visible .podium-layer--refl {
+    transition-duration: 1.15s;     /* the reflection pours out a touch slower */
+}
+.podium-mark { transform-origin: 50% 8.16%; }   /* the mark's own centre */
+.reveal-on .podium.is-visible .podium-mark {
+    transition: transform .7s cubic-bezier(.34, 1.56, .64, 1) 1.05s, opacity .35s ease 1.05s;
+}
+/* Sinking back when scrolled away: reverse order (mark first, bronze last),
+   accelerating into the floor. Only after a first rise (.has-risen), so the
+   hide at page load stays instant. */
+.reveal-on .podium.has-risen:not(.is-visible) .podium-layer {
+    transition: transform .55s cubic-bezier(.55, 0, .75, .2) var(--out-delay, 0ms);
+}
+.reveal-on .podium.has-risen:not(.is-visible) .podium-mark {
+    transition: transform .35s cubic-bezier(.55, 0, .75, .2), opacity .3s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+    .reveal-on .podium .podium-layer { transform: none !important; opacity: 1 !important; transition: none !important; }
+}
+
+/* ── About: DOST logo + agency name lockup ───────────────────────────────── */
+/* The row carries the heading's font size (same clamp as .section-title), so
+   the logo's em sizes track the heading. For Figtree 800 at line-height 1.15,
+   the first line's cap top sits 0.214em down and the second line's baseline
+   2.086em down: the logo spans exactly cap top to baseline of the two lines. */
+.about-title-row {
+    display: flex; align-items: flex-start; gap: 0.45em; margin-top: 14px;
+    font-size: clamp(2rem, 3vw, 2.6rem);
+}
+.about-title-row .section-title { margin: 0; }
+.about-logo {
+    width: 1.87em; height: 1.87em; margin-top: 0.214em;
+    flex-shrink: 0; object-fit: contain;
 }
 
 /* ── About key facts ─────────────────────────────────────────────────────── */

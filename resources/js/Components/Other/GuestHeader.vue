@@ -5,7 +5,7 @@
             <!-- Logo and Title -->
             <div class="flex items-center gap-4 mb-6 md:mb-0">
                 <div class="bg-blue-100 rounded-lg p-2">
-                    <img class="w-10 h-10 text-white"src="assets/logo.png" alt="MIRROR Logo" *\/>
+                    <img class="w-10 h-10 text-white"src="/assets/logo.png" alt="MIRROR Logo" *\/>
                 </div>
                 <div>
                     <h1 class="text-2xl font-bold text-indigo-900">DOST MIRROR</h1>

@@ -11,7 +11,7 @@
             <!-- Brand -->
             <div class="text-center mb-7">
                 <div class="d-flex align-center justify-center gap-3 mb-1">
-                    <img src="/assets/logo.png" alt="DOST" height="48"
+                    <img src="/assets/logo.png" alt="MIRROR Logo" height="48"
                         style="filter:drop-shadow(0 2px 6px rgba(0,0,0,.25));" />
                     <div class="text-left">
                         <div class="text-h6 font-weight-bold text-white" style="line-height:1.2;">MIRROR</div>

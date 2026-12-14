@@ -6,7 +6,7 @@
 
             <!-- Logo -->
             <div class="mb-6">
-                <img src="/assets/logo.png" alt="DOST" height="60"
+                <img src="/assets/logo.png" alt="MIRROR Logo" height="60"
                     style="filter:drop-shadow(0 2px 8px rgba(0,0,0,.25));" />
             </div>
 
